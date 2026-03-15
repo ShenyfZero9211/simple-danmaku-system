@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danmaku Display Terminal</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden; /* Prevent scrollbars from moving text */
+            background-color: #111; /* Dark background similar to video players */
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-weight: bold;
+        }
+
+        #danmaku-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none; /* Let clicks pass through if we add UI later */
+        }
+
+        .danmaku-item {
+            position: absolute;
+            white-space: nowrap; /* Don't wrap text */
+            /* Start off-screen right */
+            transform: translateX(100vw);
+            text-shadow: 1px 1px 2px #000, -1px -1px 2px #000, 1px -1px 2px #000, -1px 1px 2px #000;
+            will-change: transform;
+        }
+
+        /* The animation keyframes */
+        @keyframes slideLtoR {
+            from {
+                transform: translateX(100vw);
+            }
+            to {
+                /* Move exactly off-screen left by 100% of its own width */
+                transform: translateX(-100%);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="danmaku-container"></div>
+
+    <!-- Load Socket.io client -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const container = document.getElementById('danmaku-container');
+
+        socket.on('connect', () => {
+            console.log('Display terminal connected to server.');
+        });
+
+        socket.on('receive_danmaku', (msg) => {
+            console.log('Received:', msg);
+            createDanmaku(msg);
+        });
+
+        function createDanmaku(text) {
+            const item = document.createElement('div');
+            item.className = 'danmaku-item';
+            item.textContent = text;
+
+            // --- Randomizations ---
+            
+            // 1. Random vertical position (0% to 90% of screen height)
+            const randomTop = Math.random() * 90;
+            item.style.top = `${randomTop}vh`;
+
+            // 2. Random Font Size (24px to 48px)
+            const fontSize = Math.floor(Math.random() * 24) + 24;
+            item.style.fontSize = `${fontSize}px`;
+
+            // 3. Random Color (Basic selection for visibility on dark bg)
+            const colors = ['#ffffff', '#ff0000', '#00ff00', '#ffff00', '#ff00ff', '#00ffff'];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            item.style.color = color;
+
+            // 4. Random Speed/Duration (e.g. 5 to 10 seconds to cross the screen)
+            const duration = Math.random() * 5 + 5;
+            item.style.animation = `slideLtoR ${duration}s linear forwards`;
+
+            // Append to DOM
+            container.appendChild(item);
+
+            // Cleanup: remove element after animation completes to save memory
+            item.addEventListener('animationend', () => {
+                item.remove();
+            });
+        }
+    </script>
+</body>
+</html>

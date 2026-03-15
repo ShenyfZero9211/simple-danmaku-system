@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danmaku Sender (Mobile)</title>
+    <!-- Simple styles for the sender -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        input[type="text"] {
+            padding: 10px;
+            font-size: 16px;
+            width: 80%;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .status {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Send a Danmaku!</h2>
+    <input type="text" id="danmakuInput" placeholder="Type your message here..." autocomplete="off">
+    <br>
+    <button id="sendBtn">Send</button>
+    <div id="status" class="status">Connecting...</div>
+</div>
+
+<!-- Load Socket.io client -->
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+    const input = document.getElementById('danmakuInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const statusDiv = document.getElementById('status');
+
+    socket.on('connect', () => {
+        statusDiv.textContent = 'Connected! Ready to send.';
+        statusDiv.style.color = 'green';
+    });
+
+    socket.on('disconnect', () => {
+        statusDiv.textContent = 'Disconnected from server.';
+        statusDiv.style.color = 'red';
+    });
+
+    function sendDanmaku() {
+        const text = input.value.trim();
+        if (text) {
+            // Emitting simple text, we can extend this later with color, etc.
+            socket.emit('send_danmaku', text);
+            input.value = ''; // Clear input
+        }
+    }
+
+    sendBtn.addEventListener('click', sendDanmaku);
+
+    // Also send on Enter key
+    input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            sendDanmaku();
+        }
+    });
+
+</script>
+</body>
+</html>
